@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment – MediSchedule{% endblock %}
+
+{% block content %}
+<div class="fade-in max-w-2xl mx-auto">
+
+    <!-- Header -->
+    <div class="mb-8">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">Book Appointment</h1>
+                <p class="text-sm text-slate-500">Smart allocation to the least-busy available doctor</p>
+            </div>
+        </div>
+        <nav class="flex items-center gap-2 text-sm text-slate-400 mt-3">
+            <a href="/doctors" class="hover:text-blue-600 transition-colors">Doctors</a>
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+            <span class="text-slate-600 font-medium">Book Appointment</span>
+        </nav>
+    </div>
+
+    <!-- How it works -->
+    <div class="bg-blue-50 border border-blue-100 rounded-xl px-5 py-4 mb-6 flex items-start gap-3">
+        <svg class="w-5 h-5 text-blue-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div class="text-sm text-blue-700">
+            <p class="font-semibold">Smart Scheduling Algorithm</p>
+            <p class="text-blue-600 mt-0.5">The system automatically selects the doctor with the <strong>fewest current
+                    appointments</strong> in your chosen specialization to ensure fair distribution.</p>
+        </div>
+    </div>
+
+    <!-- Error Alert -->
+    {% if error %}
+    <div class="mb-6 flex items-start gap-3 bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl fade-in"
+        role="alert">
+        <svg class="w-5 h-5 mt-0.5 flex-shrink-0 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div>
+            <p class="font-semibold text-sm">Booking Failed</p>
+            <p class="text-sm mt-0.5">{{ error }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Form Card -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden card mb-6">
+        <div class="bg-gradient-to-r from-blue-700 to-blue-800 px-6 py-4">
+            <h2 class="text-white font-semibold text-base">Appointment Details</h2>
+            <p class="text-blue-200 text-xs mt-0.5">Select your required medical department</p>
+        </div>
+
+        <form method="POST" action="/appointments/book" class="p-8" id="bookForm">
+            <div class="mb-6">
+                <label for="specialization" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                    Specialization / Department <span class="text-red-500">*</span>
+                </label>
+
+                {% if specializations %}
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                    </span>
+                    <select id="specialization" name="specialization" required
+                        class="w-full pl-9 pr-10 py-3 border border-slate-200 rounded-xl text-slate-700 text-sm
+                         focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all bg-slate-50 appearance-none">
+                        <option value="" disabled selected>Select a specialization...</option>
+                        {% for spec in specializations %}
+                        <option value="{{ spec }}">{{ spec }}</option>
+                        {% endfor %}
+                    </select>
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">{{ specializations|length }} specialization{{ 's' if
+                    specializations|length != 1 else '' }} available</p>
+
+                <button type="submit" id="bookBtn" class="btn-primary mt-6 w-full flex items-center justify-center gap-2
+                       bg-blue-700 hover:bg-blue-800 text-white font-semibold
+                       px-7 py-3 rounded-xl text-sm shadow-md">
+                    <svg id="bookIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <svg id="bookSpinner" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    <span id="bookText">Confirm Booking</span>
+                </button>
+
+                {% else %}
+                <!-- No doctors at all -->
+                <div class="mt-3 bg-amber-50 border border-amber-200 rounded-xl px-5 py-4 flex items-start gap-3">
+                    <svg class="w-5 h-5 text-amber-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div class="text-sm text-amber-700">
+                        <p class="font-semibold">No Doctors Available</p>
+                        <p class="mt-0.5">Please <a href="/doctors/add" class="underline font-medium">add doctors</a> to
+                            the system before booking appointments.</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Success Result Panel -->
+    {% if result %}
+    <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 overflow-hidden card fade-in">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-emerald-500 to-emerald-600 px-6 py-4 flex items-center gap-3">
+            <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <div>
+                <p class="text-white font-bold text-sm">Appointment Confirmed!</p>
+                <p class="text-emerald-100 text-xs mt-0.5">Doctor assigned using minimum-load algorithm</p>
+            </div>
+        </div>
+
+        <!-- Details -->
+        <div class="p-6 space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-slate-50 rounded-xl p-4">
+                    <p class="text-xs text-slate-400 font-medium uppercase tracking-wider mb-1">Assigned Doctor</p>
+                    <p class="font-mono font-bold text-blue-700 text-lg">{{ result.doctorId }}</p>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-4">
+                    <p class="text-xs text-slate-400 font-medium uppercase tracking-wider mb-1">Specialization</p>
+                    <p class="font-semibold text-slate-700 text-lg">{{ result.specialization }}</p>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-4">
+                    <p class="text-xs text-slate-400 font-medium uppercase tracking-wider mb-1">Appointments Today</p>
+                    <p class="font-bold text-slate-700 text-lg">{{ result.currentAppointments }} / {{
+                        result.maxDailyPatients }}</p>
+                </div>
+                <div class="bg-emerald-50 rounded-xl p-4">
+                    <p class="text-xs text-emerald-600 font-medium uppercase tracking-wider mb-1">Your Slot</p>
+                    <p class="font-bold text-emerald-700 text-lg">#{{ result.currentAppointments }}</p>
+                </div>
+            </div>
+
+            <!-- Progress bar -->
+            {% set pct = (result.currentAppointments / result.maxDailyPatients * 100)|int %}
+            <div>
+                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                    <span>Daily Capacity</span>
+                    <span>{{ pct }}% filled</span>
+                </div>
+                <div class="bg-slate-100 rounded-full h-2">
+                    <div class="h-2 rounded-full bg-emerald-500 transition-all" style="width: {{ pct }}%"></div>
+                </div>
+            </div>
+
+            <a href="/appointments/book" class="btn-primary w-full flex items-center justify-center gap-2
+                bg-blue-700 hover:bg-blue-800 text-white font-semibold
+                py-3 rounded-xl text-sm shadow-md mt-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Book Another Appointment
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+    document.getElementById('bookForm').addEventListener('submit', function () {
+        if (document.getElementById('bookIcon')) {
+            document.getElementById('bookIcon').classList.add('hidden');
+            document.getElementById('bookSpinner').classList.remove('hidden');
+            document.getElementById('bookText').textContent = 'Processing...';
+            document.getElementById('bookBtn').disabled = true;
+        }
+    });
+</script>
+{% endblock %}

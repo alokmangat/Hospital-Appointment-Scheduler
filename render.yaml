@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: hospital-appointment-scheduler
+    env: python
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port 10000"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hospital-db
+          property: connectionString
+
+databases:
+  - name: hospital-db
+    databaseName: hospital_scheduler
+    user: hospital_user
+    plan: free
