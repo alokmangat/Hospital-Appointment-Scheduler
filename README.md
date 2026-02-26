@@ -2,7 +2,7 @@
 
 A production-ready web application for scheduling hospital doctor appointments fairly and efficiently using a **minimum-load balancing algorithm**.
 
-**Live URL:** (https://hospital-appointment-scheduler-xwqf.onrender.com)
+**Live URL:** (https://hospital-appointment-scheduler-3.onrender.com)
 **GitHub Repo:** [https://github.com/alokmangat/Hospital-Appointment-Scheduler](https://github.com/alokmangat/Hospital-Appointment-Scheduler)
 
 ---
